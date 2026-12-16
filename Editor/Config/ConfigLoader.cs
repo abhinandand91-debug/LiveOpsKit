@@ -26,8 +26,15 @@ namespace LiveOpsKit.Editor
             var request = UnityWebRequest.Get(url);
             request.SendWebRequest().completed += _ =>
             {
-                if (request.result == UnityWebRequest.Result.Success) onDone(request.downloadHandler.text, null);
-                else onDone(null, $"{request.error} ({url})");
+                if (request.result == UnityWebRequest.Result.Success)
+                {
+                    onDone(request.downloadHandler.text, null);
+                }
+                else
+                {
+                    onDone(null, $"{request.error} ({url})");
+                }
+
                 request.Dispose();
             };
         }

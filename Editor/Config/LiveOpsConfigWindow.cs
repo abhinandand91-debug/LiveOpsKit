@@ -16,20 +16,31 @@ namespace LiveOpsKit.Editor
         List<ConfigIssue> issues = new List<ConfigIssue>();
         Vector2 scroll;
 
-        [MenuItem("Tools/LiveOpsKit/LiveOps Config")]
-        static void Open() => GetWindow<LiveOpsConfigWindow>("LiveOps Config");
-
-        void OnEnable() => settings = ConfigSettings.LoadOrCreate();
+        //--------- Unity Methods ------
+        void OnEnable()
+        {
+            settings = ConfigSettings.LoadOrCreate();
+        }
 
         // Event states change as game time moves, so keep repainting.
-        void OnInspectorUpdate() => Repaint();
+        void OnInspectorUpdate()
+        {
+            Repaint();
+        }
 
         void OnGUI()
         {
             DrawClock();
             DrawSource();
-            if (loadError != null) EditorGUILayout.HelpBox(loadError, MessageType.Error);
-            if (json == null) return;
+            if (loadError != null)
+            {
+                EditorGUILayout.HelpBox(loadError, MessageType.Error);
+            }
+
+            if (json == null)
+            {
+                return;
+            }
 
             scroll = EditorGUILayout.BeginScrollView(scroll);
             DrawIssues();
@@ -37,30 +48,56 @@ namespace LiveOpsKit.Editor
             EditorGUILayout.EndScrollView();
         }
 
+        //--------- Unity Methods ------
+        [MenuItem("Tools/LiveOpsKit/LiveOps Config")]
+        static void Open() => GetWindow<LiveOpsConfigWindow>("LiveOps Config");
+
         void DrawSource()
         {
             EditorGUI.BeginChangeCheck();
             using (new EditorGUILayout.HorizontalScope())
             {
                 settings.configUrl = EditorGUILayout.TextField("Url", settings.configUrl);
-                if (GUILayout.Button("Download", GUILayout.Width(80))) Download();
+                if (GUILayout.Button("Download", GUILayout.Width(80)))
+                {
+                    Download();
+                }
             }
             using (new EditorGUILayout.HorizontalScope())
             {
                 settings.configFile = EditorGUILayout.TextField("File", settings.configFile);
-                if (GUILayout.Button("...", GUILayout.Width(24))) BrowseFile();
-                if (GUILayout.Button("Load", GUILayout.Width(52))) LoadFile();
-            }
-            if (EditorGUI.EndChangeCheck()) EditorUtility.SetDirty(settings);
+                if (GUILayout.Button("...", GUILayout.Width(24)))
+                {
+                    BrowseFile();
+                }
 
-            if (json != null && GUILayout.Button("Validate again")) Validate(json);
+                if (GUILayout.Button("Load", GUILayout.Width(52)))
+                {
+                    LoadFile();
+                }
+            }
+            if (EditorGUI.EndChangeCheck())
+            {
+                EditorUtility.SetDirty(settings);
+            }
+
+            if (json != null && GUILayout.Button("Validate again"))
+            {
+                Validate(json);
+            }
         }
 
         void DrawIssues()
         {
-            int errors = issues.Count(i => i.Severity == Severity.Error);
-            if (issues.Count == 0) EditorGUILayout.HelpBox("Config looks good.", MessageType.Info);
-            else EditorGUILayout.HelpBox($"{errors} error(s), {issues.Count - errors} warning(s).", errors > 0 ? MessageType.Error : MessageType.Warning);
+            int errors = issues.Count(candidate => candidate.Severity == Severity.Error);
+            if (issues.Count == 0)
+            {
+                EditorGUILayout.HelpBox("Config looks good.", MessageType.Info);
+            }
+            else
+            {
+                EditorGUILayout.HelpBox($"{errors} error(s), {issues.Count - errors} warning(s).", errors > 0 ? MessageType.Error : MessageType.Warning);
+            }
 
             foreach (var issue in issues)
             {
@@ -80,13 +117,19 @@ namespace LiveOpsKit.Editor
                 string travel = LiveOpsClock.IsTimeTravelling ? "  (time travelling)" : "";
                 GUILayout.Label($"Game time: {Format(LiveOpsClock.UtcNow)} UTC{travel}");
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Time Travel", EditorStyles.toolbarButton)) TimeTravelWindow.Open();
+                if (GUILayout.Button("Time Travel", EditorStyles.toolbarButton))
+                {
+                    TimeTravelWindow.Open();
+                }
             }
         }
 
         void DrawEvents()
         {
-            if (config == null || config.events.Count == 0) return;
+            if (config == null || config.events.Count == 0)
+            {
+                return;
+            }
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Events", EditorStyles.boldLabel);
@@ -103,7 +146,9 @@ namespace LiveOpsKit.Editor
                     GUILayout.FlexibleSpace();
 
                     using (new EditorGUI.DisabledScope(state == EventState.Invalid))
+                    {
                         DrawJumpButtons(evt);
+                    }
                 }
             }
         }
@@ -111,11 +156,25 @@ namespace LiveOpsKit.Editor
         // Jumps to the moments where event bugs usually hide: the start and the last minute.
         static void DrawJumpButtons(LiveOpsEvent evt)
         {
-            if (!evt.TryGetWindow(out var start, out var end)) return;
+            if (!evt.TryGetWindow(out var start, out var end))
+            {
+                return;
+            }
 
-            if (GUILayout.Button("Start", GUILayout.Width(50))) LiveOpsClock.TravelTo(start);
-            if (GUILayout.Button("Last min", GUILayout.Width(64))) LiveOpsClock.TravelTo(end.AddMinutes(-1));
-            if (GUILayout.Button("Ended", GUILayout.Width(52))) LiveOpsClock.TravelTo(end.AddSeconds(1));
+            if (GUILayout.Button("Start", GUILayout.Width(50)))
+            {
+                LiveOpsClock.TravelTo(start);
+            }
+
+            if (GUILayout.Button("Last min", GUILayout.Width(64)))
+            {
+                LiveOpsClock.TravelTo(end.AddMinutes(-1));
+            }
+
+            if (GUILayout.Button("Ended", GUILayout.Width(52)))
+            {
+                LiveOpsClock.TravelTo(end.AddSeconds(1));
+            }
         }
 
         static string Format(DateTime utc) => utc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
@@ -123,7 +182,10 @@ namespace LiveOpsKit.Editor
         void BrowseFile()
         {
             string path = EditorUtility.OpenFilePanel("LiveOps config", Application.dataPath, "json");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                return;
+            }
 
             settings.configFile = path;
             EditorUtility.SetDirty(settings);
@@ -132,8 +194,14 @@ namespace LiveOpsKit.Editor
 
         void LoadFile()
         {
-            if (ConfigLoader.TryReadFile(settings.configFile, out string text, out string error)) Validate(text);
-            else ShowLoadError(error);
+            if (ConfigLoader.TryReadFile(settings.configFile, out string text, out string error))
+            {
+                Validate(text);
+            }
+            else
+            {
+                ShowLoadError(error);
+            }
         }
 
         void Download()
@@ -143,8 +211,14 @@ namespace LiveOpsKit.Editor
             ConfigLoader.Download(settings.configUrl, (text, error) =>
             {
                 RemoveNotification();
-                if (error == null) Validate(text);
-                else ShowLoadError(error);
+                if (error == null)
+                {
+                    Validate(text);
+                }
+                else
+                {
+                    ShowLoadError(error);
+                }
             });
         }
 

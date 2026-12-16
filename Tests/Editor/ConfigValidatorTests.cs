@@ -24,7 +24,7 @@ namespace LiveOpsKit.Tests
             new LiveOpsConfig { events = events.ToList() };
 
         string[] Messages(LiveOpsConfig config) =>
-            ConfigValidator.Validate(config, settings, Now).Select(i => i.Message).ToArray();
+            ConfigValidator.Validate(config, settings, Now).Select(configIssue => configIssue.Message).ToArray();
 
         [Test]
         public void ValidConfig_HasNoIssues()
@@ -47,28 +47,28 @@ namespace LiveOpsKit.Tests
             var config = Config(
                 Event("weekly", "2026-10-25T00:00:00Z", "2026-11-01T00:00:00Z", "a"),
                 Event("weekly", "2026-11-01T00:00:00Z", "2026-11-08T00:00:00Z", "b"));
-            Assert.IsTrue(Messages(config).Any(m => m.Contains("used by 2 events")));
+            Assert.IsTrue(Messages(config).Any(message => message.Contains("used by 2 events")));
         }
 
         [Test]
         public void EndBeforeStart_IsError()
         {
             var config = Config(Event("x", "2026-11-01T00:00:00Z", "2026-10-30T00:00:00Z"));
-            Assert.IsTrue(Messages(config).Any(m => m.Contains("ends before it starts")));
+            Assert.IsTrue(Messages(config).Any(message => message.Contains("ends before it starts")));
         }
 
         [Test]
         public void MissingTimeZone_IsWarning()
         {
             var config = Config(Event("x", "2026-10-25 00:00", "2026-11-01 00:00"));
-            Assert.IsTrue(Messages(config).Any(m => m.Contains("no time zone")));
+            Assert.IsTrue(Messages(config).Any(message => message.Contains("no time zone")));
         }
 
         [Test]
         public void UnreadableDate_IsError()
         {
             var config = Config(Event("x", "31/31/2026", "2026-11-01T00:00:00Z"));
-            Assert.IsTrue(Messages(config).Any(m => m.Contains("not a valid date")));
+            Assert.IsTrue(Messages(config).Any(message => message.Contains("not a valid date")));
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace LiveOpsKit.Tests
             var config = Config(
                 Event("a", "2026-10-25T00:00:00Z", "2026-11-01T00:00:00Z"),
                 Event("b", "2026-10-31T00:00:00Z", "2026-11-05T00:00:00Z"));
-            Assert.IsTrue(Messages(config).Any(m => m.Contains("Overlaps 'a'")));
+            Assert.IsTrue(Messages(config).Any(message => message.Contains("Overlaps 'a'")));
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace LiveOpsKit.Tests
         {
             var evt = Event("x", "2026-10-25T00:00:00Z", "2026-11-01T00:00:00Z");
             evt.rewards = new[] { new Reward { item = "coins", amount = 5000000 } };
-            Assert.IsTrue(Messages(Config(evt)).Any(m => m.Contains("above the")));
+            Assert.IsTrue(Messages(Config(evt)).Any(message => message.Contains("above the")));
         }
 
         [Test]
@@ -93,7 +93,7 @@ namespace LiveOpsKit.Tests
         {
             var evt = Event("x", "2026-10-25T00:00:00Z", "2026-11-01T00:00:00Z");
             evt.assets = new[] { "Events/DoesNotExist" };
-            Assert.IsTrue(Messages(Config(evt)).Any(m => m.Contains("not in the project")));
+            Assert.IsTrue(Messages(Config(evt)).Any(message => message.Contains("not in the project")));
         }
     }
 }

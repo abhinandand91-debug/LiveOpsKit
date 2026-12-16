@@ -19,7 +19,10 @@ namespace LiveOpsKit.Editor
         public static ConfigSettings LoadOrCreate()
         {
             var settings = AssetDatabase.LoadAssetAtPath<ConfigSettings>(AssetPath);
-            if (settings != null) return settings;
+            if (settings != null)
+            {
+                return settings;
+            }
 
             settings = CreateInstance<ConfigSettings>();
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(AssetPath));

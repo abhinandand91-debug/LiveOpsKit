@@ -44,7 +44,10 @@ namespace LiveOpsKit.Editor
         public static ReleaseSettings LoadOrCreate()
         {
             var settings = Load();
-            if (settings != null) return settings;
+            if (settings != null)
+            {
+                return settings;
+            }
 
             settings = CreateInstance<ReleaseSettings>();
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(AssetPath));

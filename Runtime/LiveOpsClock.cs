@@ -20,13 +20,21 @@ namespace LiveOpsKit
         {
             get
             {
-                if (!CanTimeTravel) return TimeSpan.Zero;
+                if (!CanTimeTravel)
+                {
+                    return TimeSpan.Zero;
+                }
+
                 offsetTicks ??= long.TryParse(PlayerPrefs.GetString(OffsetKey, "0"), out long ticks) ? ticks : 0;
                 return TimeSpan.FromTicks(offsetTicks.Value);
             }
             set
             {
-                if (!CanTimeTravel) return;
+                if (!CanTimeTravel)
+                {
+                    return;
+                }
+
                 offsetTicks = value.Ticks;
                 PlayerPrefs.SetString(OffsetKey, value.Ticks.ToString());
                 PlayerPrefs.Save();

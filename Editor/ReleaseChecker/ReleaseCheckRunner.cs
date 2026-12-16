@@ -11,18 +11,21 @@ namespace LiveOpsKit.Editor
         {
             var results = new List<CheckResult>();
             foreach (var check in CreateChecks())
+            {
                 results.AddRange(RunSafely(check, settings));
+            }
+
             return results;
         }
 
         public static bool HasErrors(IEnumerable<CheckResult> results) =>
-            results.Any(r => r.Severity == Severity.Error);
+            results.Any(result => result.Severity == Severity.Error);
 
         static IEnumerable<ReleaseCheck> CreateChecks() =>
             TypeCache.GetTypesDerivedFrom<ReleaseCheck>()
-                .Where(t => !t.IsAbstract)
-                .Select(t => (ReleaseCheck)Activator.CreateInstance(t))
-                .OrderBy(c => c.Name);
+                .Where(checkType => !checkType.IsAbstract)
+                .Select(checkType => (ReleaseCheck)Activator.CreateInstance(checkType))
+                .OrderBy(releaseCheck => releaseCheck.Name);
 
         static List<CheckResult> RunSafely(ReleaseCheck check, ReleaseSettings settings)
         {
@@ -31,13 +34,17 @@ namespace LiveOpsKit.Editor
             {
                 results = check.Run(settings).ToList();
             }
-            catch (Exception e)
+            catch (Exception exception)
             {
                 // A broken check should be visible, never silently skipped.
-                results = new List<CheckResult> { CheckResult.Error($"Check crashed: {e.Message}") };
+                results = new List<CheckResult> { CheckResult.Error($"Check crashed: {exception.Message}") };
             }
 
-            foreach (var result in results) result.Check = check.Name;
+            foreach (var result in results)
+            {
+                result.Check = check.Name;
+            }
+
             return results;
         }
     }

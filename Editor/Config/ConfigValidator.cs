@@ -11,15 +11,17 @@ namespace LiveOpsKit.Editor
         {
             config = null;
             if (string.IsNullOrWhiteSpace(json))
+            {
                 return new List<ConfigIssue> { ConfigIssue.Error("", "Config is empty.") };
+            }
 
             try
             {
                 config = LiveOpsConfig.FromJson(json);
             }
-            catch (ArgumentException e)
+            catch (ArgumentException exception)
             {
-                return new List<ConfigIssue> { ConfigIssue.Error("", $"Config is not valid JSON: {e.Message}") };
+                return new List<ConfigIssue> { ConfigIssue.Error("", $"Config is not valid JSON: {exception.Message}") };
             }
 
             return Validate(config, settings, now);
@@ -30,17 +32,21 @@ namespace LiveOpsKit.Editor
             var issues = new List<ConfigIssue>();
             config.events ??= new List<LiveOpsEvent>();
             if (config.events.Count == 0)
+            {
                 issues.Add(ConfigIssue.Warning("", "Config has no events."));
+            }
 
             foreach (var rule in CreateRules())
+            {
                 issues.AddRange(rule.Validate(config, settings, now));
+            }
 
-            return issues.OrderByDescending(i => i.Severity).ToList();
+            return issues.OrderByDescending(issue => issue.Severity).ToList();
         }
 
         static IEnumerable<ConfigRule> CreateRules() =>
             TypeCache.GetTypesDerivedFrom<ConfigRule>()
-                .Where(t => !t.IsAbstract)
-                .Select(t => (ConfigRule)Activator.CreateInstance(t));
+                .Where(ruleType => !ruleType.IsAbstract)
+                .Select(ruleType => (ConfigRule)Activator.CreateInstance(ruleType));
     }
 }

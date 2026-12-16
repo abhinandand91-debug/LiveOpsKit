@@ -35,8 +35,16 @@ namespace LiveOpsKit
 
         public EventState StateAt(DateTime utc)
         {
-            if (!TryGetWindow(out var start, out var end) || end <= start) return EventState.Invalid;
-            if (utc < start) return EventState.Upcoming;
+            if (!TryGetWindow(out var start, out var end) || end <= start)
+            {
+                return EventState.Invalid;
+            }
+
+            if (utc < start)
+            {
+                return EventState.Upcoming;
+            }
+
             return utc < end ? EventState.Live : EventState.Ended;
         }
 

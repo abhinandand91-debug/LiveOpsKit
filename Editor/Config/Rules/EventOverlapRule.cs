@@ -9,18 +9,24 @@ namespace LiveOpsKit.Editor
     {
         public override IEnumerable<ConfigIssue> Validate(LiveOpsConfig config, ConfigSettings settings, DateTime now)
         {
-            var timed = config.events.Where(e => !string.IsNullOrEmpty(e.type) && e.StateAt(now) != EventState.Invalid).ToList();
+            var timed = config.events.Where(candidate => !string.IsNullOrEmpty(candidate.type) && candidate.StateAt(now) != EventState.Invalid).ToList();
 
-            for (int i = 0; i < timed.Count; i++)
-                for (int j = i + 1; j < timed.Count; j++)
-                    if (timed[i].type == timed[j].type && Overlap(timed[i], timed[j]))
-                        yield return ConfigIssue.Warning(Label(config, timed[j]), $"Overlaps '{Label(config, timed[i])}', which has the same type '{timed[i].type}'.");
+            for (int firstIndex = 0; firstIndex < timed.Count; firstIndex++)
+            {
+                for (int secondIndex = firstIndex + 1; secondIndex < timed.Count; secondIndex++)
+                {
+                    if (timed[firstIndex].type == timed[secondIndex].type && Overlap(timed[firstIndex], timed[secondIndex]))
+                    {
+                        yield return ConfigIssue.Warning(Label(config, timed[secondIndex]), $"Overlaps '{Label(config, timed[firstIndex])}', which has the same type '{timed[firstIndex].type}'.");
+                    }
+                }
+            }
         }
 
-        static bool Overlap(LiveOpsEvent a, LiveOpsEvent b)
+        static bool Overlap(LiveOpsEvent firstLiveOpsEvent, LiveOpsEvent secondLiveOpsEvent)
         {
-            a.TryGetWindow(out var aStart, out var aEnd);
-            b.TryGetWindow(out var bStart, out var bEnd);
+            firstLiveOpsEvent.TryGetWindow(out var aStart, out var aEnd);
+            secondLiveOpsEvent.TryGetWindow(out var bStart, out var bEnd);
             return aStart < bEnd && bStart < aEnd;
         }
     }

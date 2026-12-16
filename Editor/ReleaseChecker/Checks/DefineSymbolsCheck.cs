@@ -22,7 +22,9 @@ namespace LiveOpsKit.Editor
             }
 
             foreach (string define in found)
+            {
                 yield return CheckResult.Error($"Debug define '{define}' is set for {target.TargetName}.", () => RemoveDefine(target, define));
+            }
         }
 
         static string[] GetDefines(NamedBuildTarget target) =>
@@ -30,7 +32,7 @@ namespace LiveOpsKit.Editor
 
         static void RemoveDefine(NamedBuildTarget target, string define)
         {
-            var remaining = GetDefines(target).Where(d => d != define);
+            var remaining = GetDefines(target).Where(candidate => candidate != define);
             PlayerSettings.SetScriptingDefineSymbols(target, string.Join(";", remaining));
         }
     }

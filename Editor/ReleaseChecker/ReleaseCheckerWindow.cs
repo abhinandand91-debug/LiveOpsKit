@@ -10,12 +10,11 @@ namespace LiveOpsKit.Editor
         List<CheckResult> results = new List<CheckResult>();
         Vector2 scroll;
 
-        [MenuItem("Tools/LiveOpsKit/Release Checker")]
-        static void Open() => GetWindow<ReleaseCheckerWindow>("Release Checker");
-
-        void OnEnable() => RunChecks();
-
-        void RunChecks() => results = ReleaseCheckRunner.RunAll(ReleaseSettings.LoadOrCreate());
+        //--------- Unity Methods ------
+        void OnEnable()
+        {
+            RunChecks();
+        }
 
         void OnGUI()
         {
@@ -23,31 +22,60 @@ namespace LiveOpsKit.Editor
             DrawSummary();
 
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (var group in results.GroupBy(r => r.Check))
+            foreach (var group in results.GroupBy(result => result.Check))
+            {
                 DrawCheck(group.Key, group.ToList());
+            }
+
             EditorGUILayout.EndScrollView();
         }
+
+        //--------- Unity Methods ------
+        [MenuItem("Tools/LiveOpsKit/Release Checker")]
+        static void Open() => GetWindow<ReleaseCheckerWindow>("Release Checker");
+
+        void RunChecks() => results = ReleaseCheckRunner.RunAll(ReleaseSettings.LoadOrCreate());
 
         void DrawToolbar()
         {
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                if (GUILayout.Button("Run checks", EditorStyles.toolbarButton)) RunChecks();
-                if (GUILayout.Button("Settings", EditorStyles.toolbarButton)) Selection.activeObject = ReleaseSettings.LoadOrCreate();
+                if (GUILayout.Button("Run checks", EditorStyles.toolbarButton))
+                {
+                    RunChecks();
+                }
+
+                if (GUILayout.Button("Settings", EditorStyles.toolbarButton))
+                {
+                    Selection.activeObject = ReleaseSettings.LoadOrCreate();
+                }
+
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Mark as released", EditorStyles.toolbarButton)) MarkAsReleased();
+                if (GUILayout.Button("Mark as released", EditorStyles.toolbarButton))
+                {
+                    MarkAsReleased();
+                }
             }
         }
 
         void DrawSummary()
         {
-            int errors = results.Count(r => r.Severity == Severity.Error);
-            int warnings = results.Count(r => r.Severity == Severity.Warning);
+            int errors = results.Count(result => result.Severity == Severity.Error);
+            int warnings = results.Count(result => result.Severity == Severity.Warning);
             string target = ActiveTarget.Target.ToString();
 
-            if (errors > 0) EditorGUILayout.HelpBox($"{target}: {errors} error(s), {warnings} warning(s). Release builds are blocked.", MessageType.Error);
-            else if (warnings > 0) EditorGUILayout.HelpBox($"{target}: ready to build, {warnings} warning(s) to review.", MessageType.Warning);
-            else EditorGUILayout.HelpBox($"{target}: ready for a release build.", MessageType.Info);
+            if (errors > 0)
+            {
+                EditorGUILayout.HelpBox($"{target}: {errors} error(s), {warnings} warning(s). Release builds are blocked.", MessageType.Error);
+            }
+            else if (warnings > 0)
+            {
+                EditorGUILayout.HelpBox($"{target}: ready to build, {warnings} warning(s) to review.", MessageType.Warning);
+            }
+            else
+            {
+                EditorGUILayout.HelpBox($"{target}: ready for a release build.", MessageType.Info);
+            }
         }
 
         void DrawCheck(string check, List<CheckResult> checkResults)
@@ -73,7 +101,10 @@ namespace LiveOpsKit.Editor
         void MarkAsReleased()
         {
             string version = PlayerSettings.bundleVersion;
-            if (!EditorUtility.DisplayDialog("Mark as released", $"Record version {version} as the last shipped release?", "Record", "Cancel")) return;
+            if (!EditorUtility.DisplayDialog("Mark as released", $"Record version {version} as the last shipped release?", "Record", "Cancel"))
+            {
+                return;
+            }
 
             ReleaseSettings.LoadOrCreate().RecordCurrentVersion();
             RunChecks();

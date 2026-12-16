@@ -12,14 +12,21 @@ namespace LiveOpsKit.Editor
         {
             foreach (var evt in config.events)
             {
-                if (evt.assets == null) continue;
+                if (evt.assets == null)
+                {
+                    continue;
+                }
 
                 foreach (string path in evt.assets)
                 {
                     if (string.IsNullOrWhiteSpace(path))
+                    {
                         yield return ConfigIssue.Error(Label(config, evt), "Has an empty asset path.");
+                    }
                     else if (!Exists(path))
+                    {
                         yield return ConfigIssue.Error(Label(config, evt), $"Asset '{path}' is not in the project.");
+                    }
                 }
             }
         }

@@ -9,9 +9,12 @@ namespace LiveOpsKit.Editor
         {
             switch (severity)
             {
-                case Severity.Error: return EditorGUIUtility.IconContent("console.erroricon.sml");
-                case Severity.Warning: return EditorGUIUtility.IconContent("console.warnicon.sml");
-                default: return EditorGUIUtility.IconContent("TestPassed");
+                case Severity.Error:
+                    return EditorGUIUtility.IconContent("console.erroricon.sml");
+                case Severity.Warning:
+                    return EditorGUIUtility.IconContent("console.warnicon.sml");
+                default:
+                    return EditorGUIUtility.IconContent("TestPassed");
             }
         }
     }
